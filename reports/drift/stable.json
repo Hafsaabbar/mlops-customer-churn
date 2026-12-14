@@ -1,0 +1,12 @@
+{
+  "scenario": "stable",
+  "reference_rows": 4930,
+  "current_rows": 1000,
+  "drift_share": 0.0,
+  "drifted_column_count": 0,
+  "drifted_columns": [],
+  "threshold_share": 0.2,
+  "decision": "SURVEILLER",
+  "reference_sha256": "bca10f8451d95cb0fd8e5161336164d7276759183a90a72fd617ca7dc84454f3",
+  "current_sha256": "c2bb3f4e57d5ef1611e707efefed1a98773a4a67f198cf89a0d98528e75d993f"
+}

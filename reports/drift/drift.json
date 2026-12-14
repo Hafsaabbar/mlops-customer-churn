@@ -1,0 +1,17 @@
+{
+  "scenario": "drift",
+  "reference_rows": 4930,
+  "current_rows": 1000,
+  "drift_share": 0.21052631578947367,
+  "drifted_column_count": 4,
+  "drifted_columns": [
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "Contract"
+  ],
+  "threshold_share": 0.2,
+  "decision": "ANALYSER",
+  "reference_sha256": "bca10f8451d95cb0fd8e5161336164d7276759183a90a72fd617ca7dc84454f3",
+  "current_sha256": "7f01dc06dd6bcfb8c8fa247425c313399145ef7a1ce6ed934717b564ee784b17"
+}
