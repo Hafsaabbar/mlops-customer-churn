@@ -47,3 +47,9 @@ Thumbs.db
 # Generated at runtime (part B)
 reports/monitoring/predictions_log.jsonl
 reports/ci/
+
+# Drift report inputs and HTML (part B)
+.venv-drift/
+reports/drift/inputs/
+reports/drift/ci_inputs/
+reports/drift/*.html
