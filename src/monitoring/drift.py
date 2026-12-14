@@ -150,47 +150,53 @@ def build_summary(
 
 
 def _import_evidently() -> tuple[Any, Any]:
-    try:
-        from evidently.metric_preset import DataDriftPreset
-        from evidently.report import Report
-    except ImportError:
-        from evidently.legacy.metric_preset import DataDriftPreset
-        from evidently.legacy.report import Report
+    from evidently import Report
+    from evidently.presets import DataDriftPreset
+
     return Report, DataDriftPreset
 
 
-def _snapshot_dict(snapshot: Any, report: Any) -> dict[str, Any]:
-    for candidate in (snapshot, report):
-        if isinstance(candidate, dict):
-            return candidate
-        as_dict = getattr(candidate, "as_dict", None)
-        if callable(as_dict):
-            value = as_dict()
-            if isinstance(value, dict):
-                return value
-    raise RuntimeError("Evidently result cannot be converted to a dictionary")
+def _snapshot_dict(snapshot: Any) -> dict[str, Any]:
+    value = snapshot.dict()
+    if not isinstance(value, dict):
+        raise RuntimeError("Evidently result cannot be converted to a dictionary")
+    return value
 
 
 def _extract_drift(snapshot_data: dict[str, Any]) -> tuple[float, list[str], dict[str, float]]:
     metrics = snapshot_data.get("metrics", [])
+    drift_count: float | None = None
     drift_share: float | None = None
-    drifted: list[str] = []
     scores: dict[str, float] = {}
+    thresholds: dict[str, float] = {}
     for metric in metrics:
-        value = metric.get("value", {}) if isinstance(metric, dict) else {}
-        if not isinstance(value, dict):
+        if not isinstance(metric, dict):
             continue
-        if "share_of_drifted_columns" in value:
-            drift_share = float(value["share_of_drifted_columns"])
-        if "drifted_columns" in value and isinstance(value["drifted_columns"], list):
-            drifted = [str(column) for column in value["drifted_columns"]]
-        for column in value.get("column_data", []) if isinstance(value.get("column_data", []), list) else []:
-            if isinstance(column, dict) and "column_name" in column:
-                scores[str(column["column_name"])] = float(column.get("drift_score", 0.0))
-    if drift_share is None:
-        raise RuntimeError("Evidently result has no drift share")
-    if not drifted and scores:
-        drifted = [column for column, score in scores.items() if score >= 0.5]
+        config = metric.get("config", {})
+        value = metric.get("value")
+        if not isinstance(config, dict):
+            continue
+        metric_type = config.get("type", "")
+        if metric_type.endswith(":DriftedColumnsCount"):
+            if not isinstance(value, dict):
+                raise RuntimeError("Evidently drift count has an invalid value")
+            if "count" not in value or "share" not in value:
+                raise RuntimeError("Evidently drift count is incomplete")
+            drift_count = float(value["count"])
+            drift_share = float(value["share"])
+        elif metric_type.endswith(":ValueDrift"):
+            column = config.get("column")
+            threshold = config.get("threshold")
+            if column is None or threshold is None or not isinstance(value, (int, float)):
+                raise RuntimeError("Evidently value drift is incomplete")
+            column_name = str(column)
+            scores[column_name] = float(value)
+            thresholds[column_name] = float(threshold)
+    if drift_count is None or drift_share is None:
+        raise RuntimeError("Evidently result has no drift count")
+    drifted = [column for column, score in scores.items() if score > thresholds[column]]
+    if len(drifted) != int(drift_count) or drift_count != int(drift_count):
+        raise RuntimeError("Evidently drift count is inconsistent with value drift metrics")
     return drift_share, drifted, scores
 
 
@@ -203,18 +209,10 @@ def compute_drift_report(
     """Run Evidently lazily, save HTML, and return share, columns, and scores."""
 
     Report, DataDriftPreset = _import_evidently()
-    report = Report(metrics=[DataDriftPreset(drift_share=threshold)])
-    snapshot = report.run(reference_data=reference, current_data=current)
-    save_html = getattr(report, "save_html", None)
-    if not callable(save_html):
-        save_html = getattr(snapshot, "save_html", None)
-    if not callable(save_html):
-        raise RuntimeError("Evidently result cannot save HTML")
-    save_html(str(html_path))
-    drift_share, drifted, scores = _extract_drift(_snapshot_dict(snapshot, report))
-    expected_share = len(drifted) / len(EXPECTED_COLUMNS)
-    if abs(drift_share - expected_share) > 1e-9:
-        raise RuntimeError("Evidently drift share is inconsistent with drifted columns")
+    report = Report([DataDriftPreset(drift_share=threshold)])
+    snapshot = report.run(current, reference)
+    snapshot.save_html(str(html_path))
+    drift_share, drifted, scores = _extract_drift(_snapshot_dict(snapshot))
     return drift_share, drifted, scores
 
 
