@@ -118,3 +118,10 @@ To enforce high quality and maintain deployment stability, the `main` branch can
    - On `pull_request` events, GitHub Actions checks out the synthetic merge commit `refs/pull/<pr_number>/merge`.
    - The step `Compute Build Metadata` runs `git rev-parse HEAD` on this checked-out commit and exports `GIT_COMMIT` to `$GITHUB_ENV`.
    - The Docker build step then injects this exact commit hash into the OCI label `org.opencontainers.image.revision`, and the smoke test compares the container label against this environment variable.
+
+## 6. Drift Report job
+
+The `drift-report` job creates drift fixtures, runs one stable report and one
+drifted report, and expects exit codes `0` and `1`, respectively. It uploads the
+JSON and HTML outputs as the `drift-reports` artifact. Sections 1 to 4 do not yet
+describe the `Monitoring Config` and `Drift Report` jobs.
