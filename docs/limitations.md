@@ -22,6 +22,16 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 **Piste d'amelioration** : Construire et versionner une reference alignee sur la population exacte utilisee par le modele actif.
 
+## Derive sur peu de variables non detectee
+
+**Constat** : Avec un seuil global de `0.20` et `19` variables, une derive portant sur moins de `4` variables n'est pas detectee par la politique globale.
+
+**Impact** : Une derive reelle mais concentree sur un petit nombre de variables peut rester invisible dans le signal global de derive.
+
+**Fichier qui le prouve** : `docs/drift.md`, section 4.
+
+**Piste d'amelioration** : Ajouter une alerte complementaire fondee sur le nombre ou l'importance des variables en derive.
+
 ## Identifiant client hache sans sel
 
 **Constat** : L'identifiant client est pseudonymise par SHA-256 tronque sans sel.
@@ -38,7 +48,7 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 **Impact** : Les performances rapportees peuvent surestimer la performance attendue sur un flux de production independant.
 
-**Fichier qui le prouve** : `reports/training/stream_feedback_report.md`, `reports/training/feedback_stream_metrics.json`, `src/lifecycle/feedback.py`, `artifacts/model_metadata.json`.
+**Fichier qui le prouve** : `reports/training/stream_feedback_report.md`, `src/lifecycle/feedback.py`, `artifacts/model_metadata.json`.
 
 **Piste d'amelioration** : Evaluer le modele sur un jeu temporel ou un flux de production gele, non utilise pour le reentrainement.
 
@@ -64,7 +74,7 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 ## Licence des donnees incoherente
 
-**Constat** : `docs/cadrage.md` parle d'une licence d'usage educatif ou d'un echantillon demonstratif, tandis que `docs/data_dictionary.md` mentionne `CC0 / Apache 2.0 IBM Samples`.
+**Constat** : `docs/cadrage.md` parle d'une licence d'usage educatif ou d'un echantillon demonstratif, tandis que `docs/data_dictionary.md` mentionne `CC0 / Apache 2.0 IBM Samples`. `docs/data_dictionary.md` exclut le fichier brut de la redistribution, alors que les splits derives sont versionnes.
 
 **Impact** : La base juridique de redistribution et de reutilisation des donnees n'est pas clairement et uniformement documentee.
 
@@ -74,23 +84,13 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 ## Splits versionnes avec customerID en clair
 
-**Constat** : Les fichiers `X_train.csv`, `X_test.csv` et `X_stream.csv` versionnes contiennent la colonne `customerID` et des valeurs d'identifiants en clair.
+**Constat** : Les fichiers `X_train.csv`, `X_test.csv` et `X_stream.csv` versionnes contiennent la colonne `customerID` et des valeurs d'identifiants en clair. Ils proviennent de l'echantillon public IBM Telco.
 
-**Impact** : La diffusion du depot expose des identifiants pseudonymises mais directement lisibles et facilite les recoupements avec une source externe.
+**Impact** : La diffusion du depot expose des identifiants et facilite les recoupements avec une source externe.
 
 **Fichier qui le prouve** : `data/splits/train/X_train.csv`, `data/splits/test/X_test.csv`, `data/splits/stream/X_stream.csv`.
 
 **Piste d'amelioration** : Exclure les identifiants des splits distribues ou les remplacer par une pseudonymisation adaptee avant versionnement.
-
-## Confirmation par l'enseignant non obtenue
-
-**Constat** : La confirmation par l'enseignant est une information fournie par l'etudiante, mais aucune preuve correspondante n'a ete trouvee dans le depot.
-
-**Impact** : Le statut de cette confirmation ne peut pas etre etabli a partir des fichiers versionnes.
-
-**Fichier qui le prouve** : Aucun fichier du depot ne confirme cette information; la source est l'information de l'etudiante.
-
-**Piste d'amelioration** : Ajouter une trace verifiable de la confirmation, par exemple dans un compte rendu ou un document valide par l'enseignant.
 
 ## Faux positifs de derive mesures sur des sous-ensembles de la reference
 
@@ -104,7 +104,7 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 ## Comparaisons aux seuils non uniformes
 
-**Constat** : Dans `src/monitoring/drift.py`, `decide()` utilise la comparaison `>=` pour la part de derive. La ligne brute est : `return "ANALYSER" if share >= threshold else "SURVEILLER"`. La comparaison des scores de variables utilise `>`, et certains tests Evidently utilisent `>=` ou `<=`.
+**Constat** : Dans `src/monitoring/drift.py`, `decide()` utilise la comparaison `>=` pour la part de derive. La ligne brute est : `return "ANALYSER" if share >= threshold else "SURVEILLER"`. La comparaison des scores de variables utilise `>`. Les comparaisons `>=` ou `<=` concernent certains tests statistiques de la bibliotheque Evidently documentes dans `docs/drift.md`, et non les tests du depot.
 
 **Impact** : Un cas exactement sur une borne peut produire des resultats differents selon le chemin de calcul ou le test utilise.
 
@@ -118,7 +118,7 @@ Ce document recense les limites verifiables dans le depot. Les pistes proposees 
 
 **Impact** : Une derive d'entree ne prouve pas une degradation du modele, et une degradation de la relation entre variables et cible peut rester invisible.
 
-**Fichier qui le prouve** : `docs/drift.md`, `reports/training/feedback_stream_metrics.json`.
+**Fichier qui le prouve** : `docs/drift.md`.
 
 **Piste d'amelioration** : Collecter les labels de production avec leur delai, puis suivre la performance et la stabilite de la relation entre variables et cible.
 
