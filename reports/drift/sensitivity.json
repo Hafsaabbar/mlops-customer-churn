@@ -1,0 +1,71 @@
+{
+  "reference": "data/splits/train/X_train.csv",
+  "threshold_share": 0.2,
+  "threshold_two_columns": 0.10526315789473684,
+  "scenarios": [
+    {
+      "scenario": "one_numeric",
+      "drifted_columns": [
+        "tenure"
+      ],
+      "drift_share": 0.05263157894736842,
+      "decision_at_0.20": "SURVEILLER",
+      "decision_at_2_over_19": "SURVEILLER"
+    },
+    {
+      "scenario": "one_categorical",
+      "drifted_columns": [
+        "Contract"
+      ],
+      "drift_share": 0.05263157894736842,
+      "decision_at_0.20": "SURVEILLER",
+      "decision_at_2_over_19": "SURVEILLER"
+    },
+    {
+      "scenario": "two_variables",
+      "drifted_columns": [
+        "tenure",
+        "MonthlyCharges"
+      ],
+      "drift_share": 0.10526315789473684,
+      "decision_at_0.20": "SURVEILLER",
+      "decision_at_2_over_19": "ANALYSER"
+    },
+    {
+      "scenario": "four_variables",
+      "drifted_columns": [
+        "tenure",
+        "MonthlyCharges",
+        "TotalCharges",
+        "Contract"
+      ],
+      "drift_share": 0.21052631578947367,
+      "decision_at_0.20": "ANALYSER",
+      "decision_at_2_over_19": "ANALYSER"
+    }
+  ],
+  "false_alert_samples": [
+    {
+      "seed": 1,
+      "drifted_columns": [],
+      "drift_share": 0.0,
+      "decision_at_0.20": "SURVEILLER"
+    },
+    {
+      "seed": 2,
+      "drifted_columns": [],
+      "drift_share": 0.0,
+      "decision_at_0.20": "SURVEILLER"
+    },
+    {
+      "seed": 3,
+      "drifted_columns": [],
+      "drift_share": 0.0,
+      "decision_at_0.20": "SURVEILLER"
+    }
+  ],
+  "limits": [
+    "0.20 is just below 4/19, so drift in fewer than 4 variables is not seen.",
+    "The X_train samples are subsets of the reference, so the false-alert test is biased downward."
+  ]
+}
