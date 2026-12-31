@@ -22,10 +22,7 @@ drift, whose share is `0.21052631578947367`.
 
 ## 2. Reference data and interpretation
 
-`data/splits/train/X_train.csv` is an APPROXIMATION of the reference population.
-It represents the champion v2 retrained on train + stream, not a clean frozen
-pre-deployment population. This approximation must be stated when interpreting
-any drift result.
+data/splits/train/X_train.csv is used as the drift reference. It is an APPROXIMATION: champion v2 was retrained on train + stream, so X_train alone does not match the full training population of the served model. State this when interpreting any drift result.
 
 ## 3. Results from the versioned JSON summaries
 
@@ -83,7 +80,7 @@ Procedure B in `docs/deployment_strategy.md`.
 | Signal | What it observes | Interpretation |
 |---|---|---|
 | `ChurnPositiveRateShift` | Model outputs: the positive prediction rate | It is an output-distribution signal, not an input-feature drift measurement. It can trigger investigation, but it does not prove model failure. |
-| `ChurnHighValidationErrorRate` | HTTP validation failures | Check payload and schema problems before considering retraining. |
+| `ChurnHighValidationErrorRate` | HTTP validation failures | Check payload and schema problems. |
 
 `ChurnPositiveRateShift` observes outputs, not inputs. It is therefore a
 cross-check for the drift investigation, not a replacement for the Evidently

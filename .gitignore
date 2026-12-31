@@ -52,4 +52,5 @@ reports/ci/
 .venv-drift/
 reports/drift/inputs/
 reports/drift/ci_inputs/
+reports/drift/ci_out/
 reports/drift/*.html
